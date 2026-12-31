@@ -1,94 +1,523 @@
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 
 :root{
-  --red: #d3172a;
-  --white: #ffffff;
-  --tap: 56px;
+  --red:#b1121f;
+  --maroon:#7a0f1b;
+  --ink:#2f2323;
+  --shadow: rgba(0,0,0,0.16);
+  --tap:56px;
 }
 
 body{
-  margin: 0;
-  background: var(--white);
-  color: var(--red);
+  margin:0;
+  background: url("assets/paper.jpg") center/cover fixed no-repeat;
+  color:var(--ink);
   font-family: system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+  touch-action: manipulation;
 }
 
-/* center full screen */
 .screen{
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
+  min-height:100dvh;
+  display:grid;
+  place-items:center;
   padding:
-    calc(20px + env(safe-area-inset-top))
-    20px
-    calc(20px + env(safe-area-inset-bottom));
+    calc(18px + env(safe-area-inset-top))
+    16px
+    calc(18px + env(safe-area-inset-bottom));
 }
 
-.hidden{
-  display: none;
+.hidden{ display:none; }
+
+/* ===== Fade ===== */
+.fade{
+  opacity:0;
+  transform: translateY(10px);
+  transition: opacity .55s ease, transform .55s ease;
+}
+.fade.show{
+  opacity:1;
+  transform:none;
 }
 
-/* letter */
-.letterImg{
-  width: min(320px, 70vw);
-  cursor: pointer;
-  transition: transform 0.15s ease;
+/* ================= SCENE 1 ================= */
+.envStage{
+  width:min(520px, 92vw);
+  display:grid;
+  place-items:center;
+  gap: 10px;
+  position:relative;
 }
 
-.letterImg:active{
-  transform: scale(0.96);
+.envHint{
+  z-index:1;
+  font-family:"Playfair Display", serif;
+  font-style: italic;
+  font-size: 13px;
+  opacity: 0.75;
 }
 
-/* center content */
-.centerText{
-  text-align: center;
-  max-width: 520px;
-  display: grid;
-  gap: 18px;
-  place-items: center;
+/* ✅ Envelope size + proportions like reference (wider than tall) */
+.envWrap{
+  position:relative;
+  width:min(560px, 92vw);
+  aspect-ratio: 16 / 10;   /* ✅ real envelope rectangle */
+  height:auto;             /* let aspect-ratio control height */
+  cursor:pointer;
+  z-index:1;
+  user-select:none;
 }
 
-/* 🌹 bouquet */
-.flowerImg{
-  width: min(220px, 55vw);
-  height: auto;
-  animation: fadeIn 0.8s ease;
+/* ✅ Main envelope body: solid with realistic shading */
+.envBody{
+  position:absolute;
+  inset:0;
+  border-radius: 14px;
+  z-index:1;
+  overflow:hidden;
+
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,0.18), rgba(0,0,0,0) 60%),
+    linear-gradient(180deg, #b1121f 0%, #9b0f1a 100%);
+
+  box-shadow: 0 26px 70px var(--shadow);
 }
 
-/* 💌 typewriter text */
-.typeText{
-  font-size: 18px;
+/* subtle border/inner bevel like ref */
+.envBody::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255,255,255,0.06),
+    inset 0 -24px 40px rgba(0,0,0,0.18);
+  pointer-events:none;
+}
+
+/* closed: fully hidden (letter reveal container) */
+.envWindow{
+  position:absolute;
+  left:0;
+  right:0;
+  top: 42%;
+  height: 0%;
+  overflow:hidden;
+  border-radius:14px;
+  z-index:2;
+  transition: height 650ms cubic-bezier(.2,.8,.2,1), top 650ms cubic-bezier(.2,.8,.2,1);
+}
+
+/* ✅ Longer paper like reference */
+.envLetter{
+  position:absolute;
+  left:50%;
+  top: 10px;
+  transform: translateX(-50%);
+  width: 86%;
+  height: 310px; /* ✅ a bit longer than before */
+  background: radial-gradient(circle at 30% 20%, #fff7e6, #f2e2c7);
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,0.10);
+  box-shadow: 0 18px 45px rgba(0,0,0,0.12);
+  padding: 18px 16px 12px;
+  text-align:center;
+}
+
+.envSmallTop{
+  font-family: "Playfair Display", serif;
+  font-style: italic;
+  font-size: 14px;
+  opacity: .85;
+  margin-bottom: 6px;
+}
+
+.envName{
+  font-family:"Great Vibes", cursive;
+  font-size: 54px;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+/* ✅ Keep circle inside the cream paper */
+.envPhotoCut{
+  width: 160px;
+  height: 160px;
+  margin: -26px auto 0; /* ✅ moved up more */
+  border-radius: 999px;
+  overflow:hidden;
+  border: 6px solid var(--red);
+  box-shadow: 0 14px 30px rgba(0,0,0,.16);
+  background:#fff;
+}
+.envPhotoCut img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+/* ✅ Pocket (front) - solid, with seam shadows like reference */
+.envPocket{
+  position:absolute;
+  inset:0;
+  border-radius:14px;
+  z-index:3;
+  pointer-events:none;
+}
+
+/* pocket fill */
+.envPocket::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:14px;
+  background: #b1121f;
+
+  /* pocket shape (top edge sits around mid) */
+  clip-path: polygon(0 38%, 50% 72%, 100% 38%, 100% 100%, 0 100%);
+}
+
+/* seam shading (gives the “envelope fold” look) */
+.envPocket::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:14px;
+  clip-path: polygon(0 38%, 50% 72%, 100% 38%, 100% 100%, 0 100%);
+  background:
+    linear-gradient(135deg, rgba(0,0,0,0.30), rgba(0,0,0,0) 45%) left/50% 100% no-repeat,
+    linear-gradient(225deg, rgba(0,0,0,0.30), rgba(0,0,0,0) 45%) right/50% 100% no-repeat,
+    linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.20));
+  opacity: 0.95;
+  pointer-events:none;
+}
+
+/* ✅ Flap: cleaner + seam shadow line */
+.envFlap{
+  position:absolute;
+  inset:0;
+  border-radius:14px;
+  z-index:4;
+  background: #b1121f;
+
+  clip-path: polygon(0 0, 100% 0, 50% 60%);
+  transform-origin: top center;
+  transition: transform 650ms cubic-bezier(.2,.8,.2,1);
+  backface-visibility:hidden;
+
+  box-shadow: inset 0 -18px 26px rgba(0,0,0,0.20);
+}
+
+/* flap edge line (the dark V seam) */
+.envFlap::after{
+  content:"";
+  position:absolute;
+  left:6%;
+  right:6%;
+  top: 18%;
+  height: 70%;
+  clip-path: polygon(0 0, 100% 0, 50% 70%);
+  box-shadow: 0 12px 18px rgba(0,0,0,0.35);
+  opacity:0.55;
+  pointer-events:none;
+}
+
+/* OPEN */
+.envWrap.open .envWindow{
+  top: 4%;
+  height: 92%;
+}
+.envWrap.open .envFlap{
+  transform: rotateX(180deg);
+}
+
+/* ================= SCENE 2 ================= */
+.letterCard{
+  width:min(640px, 92vw);
+  background: radial-gradient(circle at 30% 20%, #fbf2dc, #f3e2c4);
+  padding: 24px 22px 22px;
+  border-radius: 14px;
+  text-align:center;
+  box-shadow: 0 24px 70px rgba(0,0,0,0.16);
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+.dearestTitle{
+  font-family:"Great Vibes", cursive;
+  font-size: clamp(34px, 7.8vw, 50px);
+  margin: 0 0 10px;
+  color: var(--maroon);
+}
+
+.letterBody{
+  font-family:"Playfair Display", serif;
+  font-style: italic;
+  font-size: clamp(15px, 4.2vw, 18px);
+  line-height: 1.75;
+  margin: 0;
+  white-space: pre-line;
+  color: #3a2c2c;
+}
+
+.continueBtn{
+  margin-top: 16px;
+  min-height: var(--tap);
+  padding: 12px 30px;
+  border-radius: 999px;
+  border: none;
+  background: var(--red);
+  color: #fff;
+  font-family:"Playfair Display", serif;
+  font-style: italic;
+  font-weight: 700;
+  cursor:pointer;
+  box-shadow: 0 16px 35px rgba(177,18,31,0.22);
+}
+.continueBtn:active{ transform: scale(0.98); }
+
+/* ================= SCENE 3 ================= */
+.valCard{
+  width:min(560px, 92vw);
+  background: radial-gradient(circle at 30% 20%, #fbf2dc, #f3e2c4);
+  border-radius: 16px;
+  padding: 28px 22px 22px;
+  text-align:center;
+  box-shadow: 0 24px 70px rgba(0,0,0,0.16);
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+.questionWrap{ margin-bottom: 18px; }
+
+.qSmall{
+  font-weight: 900;
+  letter-spacing: 6px;
+  font-size: 16px;
+  color: var(--maroon);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  min-height: 22px;
+}
+
+.qBig{
+  font-family:"Great Vibes", cursive;
+  font-size: clamp(58px, 13vw, 92px);
+  line-height: 1;
+  color: var(--red);
+  min-height: 1em;
+}
+
+.valBtns{
+  display:flex;
+  justify-content:center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.valBtn{
+  min-height: var(--tap);
+  min-width: 150px;
+  padding: 12px 26px;
+  border-radius: 10px;
+  border: 2px solid rgba(0,0,0,0.12);
+  background: var(--red);
+  color: #fff;
+  font-weight: 900;
+  letter-spacing: 2px;
+  cursor:pointer;
+  box-shadow: 0 16px 32px rgba(0,0,0,0.14);
+}
+.valBtn:active{ transform: scale(0.98); }
+
+/* ================= SCENE 4 ================= */
+.finalSceneCard{
+  width:min(600px, 92vw);
+  background: radial-gradient(circle at 30% 20%, #fbf2dc, #f3e2c4);
+  border-radius: 16px;
+  padding: 26px 22px 30px;
+  text-align:center;
+  box-shadow: 0 24px 70px rgba(0,0,0,0.16);
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+.finalTitle{
+  margin: 0 0 10px;
+  font-family:"Playfair Display", serif;
+  font-style: italic;
+  color: var(--maroon);
+  font-size: 22px;
+}
+
+.finalText{
+  margin:0;
+  font-family:"Playfair Display", serif;
+  font-style: italic;
+  font-size: 16px;
   line-height: 1.7;
   white-space: pre-line;
-  max-width: 36ch;
+  color:#3a2c2c;
 }
 
-/* blinking cursor */
-.typeText::after{
-  content: "|";
-  animation: blink 1s infinite;
+/* bouquet size (~30% bigger) */
+#sceneFinal img.finalFlowers{
+  width: min(416px, 82vw) !important;
+  height: auto !important;
+  margin: 14px auto 0 !important;
+  display:block !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 18px 30px rgba(0,0,0,0.12));
+}
+/* ===== ENVELOPE SEAM OVERRIDE (PASTE AT VERY BOTTOM) ===== */
+/* This removes the “big triangle” look and makes it like the reference */
+
+.envPocket::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:14px;
+  clip-path: polygon(0 38%, 50% 72%, 100% 38%, 100% 100%, 0 100%);
+
+  /* ✅ subtle pocket depth only (no triangle seams) */
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.22));
+  opacity: 0.95;
+  pointer-events:none;
 }
 
-@keyframes blink{
-  50% { opacity: 0; }
+
+
+
+/* ================= PHOTO COLLAGE AROUND THE LETTER ================= */
+#sceneLetter.screen:not(.hidden) {
+  display: block;
+  padding: 0;
+  overflow: hidden;
 }
 
-@keyframes fadeIn{
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+#sceneLetter .letterStage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 28px;
+  overflow: hidden;
 }
 
-/* back button */
-.backBtn{
-  min-height: var(--tap);
-  border: 2px solid var(--red);
-  background: white;
-  color: var(--red);
-  border-radius: 999px;
-  padding: 10px 18px;
-  font-weight: bold;
-  cursor: pointer;
+.memoryCollage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.memory-photo {
+  position: absolute;
+  display: block;
+  object-fit: cover;
+  background: rgba(255,255,255,.7);
+  border: 1px solid rgba(35,25,20,.10);
+  box-shadow: 0 8px 22px rgba(35,25,20,.13);
+  backface-visibility: hidden;
+}
+
+/* Desktop: keep the letter clear and scatter the memories around it. */
+.photo-01 { top: 5%; left: 2.6%; width: 14.2%; height: 35%; transform: rotate(-11deg); }
+.photo-02 { top: 2.5%; left: 22.5%; width: 15.5%; height: 27%; transform: rotate(-11deg); }
+.photo-03 { top: 2.2%; left: 44.3%; width: 8.7%; height: 24%; }
+.photo-04 { top: 3.1%; left: 60.7%; width: 10.2%; height: 23.5%; transform: rotate(13deg); }
+.photo-05 { top: 3.2%; right: 7.5%; width: 15.2%; height: 35.5%; transform: rotate(8deg); }
+.photo-06 { top: 31.5%; right: 1.5%; width: 6%; height: 25.5%; }
+.photo-07 { top: 43.5%; right: 13.2%; width: 15.7%; height: 35%; transform: rotate(-13deg); }
+.photo-08 { right: 1.1%; bottom: 1.5%; width: 10.3%; height: 27%; }
+.photo-09 { left: 54.8%; bottom: 2.5%; width: 11.2%; height: 21%; }
+.photo-10 { left: 29.5%; bottom: 4.1%; width: 14.4%; height: 19%; }
+.photo-11 { top: 47%; left: 18.2%; width: 7.8%; height: 34%; }
+.photo-12 { top: 43.8%; left: 3.8%; width: 11.1%; height: 28%; transform: rotate(5deg); }
+
+#sceneLetter .letterCard {
+  position: relative;
+  z-index: 2;
+  width: min(620px, 36vw);
+  margin: 0;
+}
+
+/* The continue control was already styled in the original CSS; this gives it a
+   little breathing room below the message. */
+#sceneLetter .continueBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+  min-height: 44px;
+  padding: 10px 26px;
+  font-size: 14px;
+}
+
+/* Medium screens: use small photo rows above and below the letter. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  #sceneLetter .letterStage { padding: 18px; }
+  #sceneLetter .letterCard { width: min(650px, 72vw); }
+
+  .photo-01, .photo-02, .photo-03, .photo-04, .photo-05 {
+    top: 2%; width: 16%; height: 17%;
+  }
+  .photo-01 { left: 1%; transform: rotate(-7deg); }
+  .photo-02 { left: 21%; transform: rotate(5deg); }
+  .photo-03 { left: 41%; }
+  .photo-04 { left: 61%; transform: rotate(-5deg); }
+  .photo-05 { left: 81%; right: auto; transform: rotate(7deg); }
+
+  .photo-06, .photo-07, .photo-08, .photo-09, .photo-10, .photo-12 {
+    top: auto; bottom: 2%; width: 14%; height: 17%;
+  }
+  .photo-06 { left: 1%; right: auto; }
+  .photo-07 { left: 17%; right: auto; transform: rotate(-5deg); }
+  .photo-08 { left: 33%; right: auto; }
+  .photo-09 { left: 49%; bottom: 2%; }
+  .photo-10 { left: 65%; bottom: 2%; }
+  .photo-12 { left: 81%; right: auto; transform: rotate(5deg); }
+  .photo-11 { display: none; }
+}
+
+/* Phones: keep the letter readable, with a short strip of photos at each edge. */
+@media (max-width: 760px) {
+  #sceneLetter .letterStage {
+    min-height: 100dvh;
+    padding: 116px 16px 116px;
+  }
+
+  #sceneLetter .letterCard {
+    width: min(640px, 92vw);
+    padding: 22px 18px 20px;
+  }
+
+  #sceneLetter .dearestTitle {
+    font-size: clamp(34px, 10vw, 46px);
+  }
+
+  #sceneLetter .letterBody {
+    font-size: clamp(14px, 3.9vw, 16px);
+    line-height: 1.65;
+  }
+
+  .memory-photo {
+    width: 27%;
+    height: 76px;
+    box-shadow: 0 4px 12px rgba(35,25,20,.13);
+  }
+
+  .photo-01 { top: 18px; left: 2%; transform: rotate(-7deg); }
+  .photo-02 { top: 26px; left: 36.5%; transform: rotate(4deg); }
+  .photo-03 { top: 17px; left: 71%; transform: rotate(-3deg); }
+  .photo-09 { bottom: 18px; left: 2%; transform: rotate(3deg); }
+  .photo-10 { bottom: 24px; left: 36.5%; transform: rotate(-4deg); }
+  .photo-12 { bottom: 18px; left: 71%; transform: rotate(5deg); }
+
+  .photo-04, .photo-05, .photo-06, .photo-07,
+  .photo-08, .photo-11 { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-photo { transform: none !important; }
 }

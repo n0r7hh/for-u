@@ -1,73 +1,198 @@
-const letterBtn = document.getElementById("letterBtn");
-const screenLetter = document.getElementById("screenLetter");
-const screenText = document.getElementById("screenText");
-const backBtn = document.getElementById("backBtn");
+// ====== CONFIG ======
+const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzkJbpHnBACYS6W2u58ri3F5-8ZHTD_qyVoKXStPrhuTgwseCHYSeZqCm0xFYlZc4KQ/exec"; // must end with /exec
 
-const music = document.getElementById("bgMusic");
-const typeText = document.getElementById("typeText");
+  const introMessage = `before this year ends, i just wnna say that i'm really glad i have u in my life!!
+  idk how this year would've been without u, but i'm really happy that things turned out this way, thank you for replying to that message back then hwahha
+  if that never happened bitaw i don't think these feelings would've even existed i hope we get to make more memories this coming year
+  and just enjoy whatever comes our way there's still sm things i wnna experience with u, and i hope mabuhat nato tanan in the future!! 
+  happy new year, baby. i love u smmm!!`;
 
-const message = `happy 1 month, nathalie ! <3
+const finalMessage = "i can't wait to make more memories with u, baby. i love u smmm!!";
 
-it’s crazy that it’s already been a month. i really appreciate every little effort you make, even the things you think i don’t notice
-you have such a caring heart, and i hope you know how much that matters.
+// ====== ELEMENTS ======
+const envWrap = document.getElementById("envWrap");
+const envHint = document.getElementById("envHint");
 
-please don’t ever think you’re too much or hard to love. you deserve to be cared for, understood, and reassured, especially on the days when things feel heavy. 
-you never have to be perfect with me, just be you.
-i’ll always be on your side and i’ll always care for you, no matter what. i’m really grateful i got to know you.
-It’s you. It’s always been you HEHE.`;
+const sceneEnvelope = document.getElementById("sceneEnvelope");
+const sceneLetter   = document.getElementById("sceneLetter");
+const sceneQuestion = document.getElementById("sceneQuestion");
+const sceneFinal    = document.getElementById("sceneFinal");
 
+const letterCard  = document.getElementById("letterCard");
+const introText   = document.getElementById("introText");
+const continueBtn = document.getElementById("continueBtn");
 
-/* TYPEWRITER (slow + punctuation pauses) */
-function typeWriter(text, baseSpeed = 60) {
-  typeText.textContent = "";
+const valCard = document.getElementById("valCard");
+const qSmall  = document.getElementById("qSmall");
+const qBig    = document.getElementById("qBig");
+const yesBtn  = document.getElementById("yesBtn");
+const noBtn   = document.getElementById("noBtn");
+
+const finalSceneCard = document.getElementById("finalSceneCard");
+const finalText      = document.getElementById("finalText");
+
+// ====== MUSIC ======
+const bgm = document.getElementById("bgm");
+let musicStarted = false;
+
+async function startMusic(){
+  if (!bgm || musicStarted) return;
+  musicStarted = true;
+
+  bgm.volume = 0;
+  try {
+    await bgm.play();
+    fadeVolume(bgm, 0, 0.75, 1200); // slightly smoother fade
+  } catch (e) {
+    musicStarted = false; // try again on next user tap
+  }
+}
+
+function fadeVolume(audio, from, to, ms){
+  const start = performance.now();
+  audio.volume = from;
+
+  const tick = (t) => {
+    const p = Math.min(1, (t - start) / ms);
+    audio.volume = from + (to - from) * p;
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+// ====== GOOGLE SHEET LOGGING (GET / pixel method - most reliable) ======
+function logAnswer(answer){
+  if (!SHEET_WEBAPP_URL || SHEET_WEBAPP_URL.includes("PASTE_YOUR")) return;
+
+  const ans  = encodeURIComponent(answer);
+  const page = encodeURIComponent(location.href);
+  const ua   = encodeURIComponent(navigator.userAgent.slice(0, 180));
+  const t    = Date.now(); // cache-buster
+
+  const url = `${SHEET_WEBAPP_URL}?answer=${ans}&page=${page}&ua=${ua}&t=${t}`;
+
+  // No CORS / no preflight / works on GitHub Pages + mobile
+  const img = new Image();
+  img.src = url;
+}
+
+// ====== UI HELPERS ======
+let opened = false;
+let typingTimer = null;
+
+function hideAllScenes(){
+  sceneEnvelope.classList.add("hidden");
+  sceneLetter.classList.add("hidden");
+  sceneQuestion.classList.add("hidden");
+  sceneFinal.classList.add("hidden");
+}
+
+function showScene(sceneEl, fadeEl){
+  hideAllScenes();
+  sceneEl.classList.remove("hidden");
+
+  if (fadeEl){
+    fadeEl.classList.remove("show");
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => fadeEl.classList.add("show"))
+    );
+  }
+}
+
+function clearTyping(){
+  if (typingTimer) clearTimeout(typingTimer);
+  typingTimer = null;
+}
+
+function typeWriter(el, text, speed = 45, done){
+  clearTyping();
+  el.textContent = "";
   let i = 0;
 
-  function step() {
-    if (i < text.length) {
-      const char = text.charAt(i);
-      typeText.textContent += char;
-      i++;
-
-      let delay = baseSpeed;
-
-      if (char === "." || char === "," || char === "\n") {
-        delay = baseSpeed * 4;
-      }
-
-      setTimeout(step, delay);
+  const step = () => {
+    if (i >= text.length){
+      done?.();
+      return;
     }
-  }
+
+    const ch = text.charAt(i++);
+    el.textContent += ch;
+
+    let delay = speed;
+    if (ch === "." || ch === "," || ch === "?" || ch === "!") delay = speed * 4;
+
+    typingTimer = setTimeout(step, delay);
+  };
 
   step();
 }
 
+// ====== SCENE 1: Envelope ======
+function handleEnvelopeTap(){
+  startMusic(); // ✅ music starts immediately on first tap
 
-/* LETTER CLICK */
-letterBtn.addEventListener("click", () => {
-  screenLetter.classList.add("hidden");
-  screenText.classList.remove("hidden");
+  if(!opened){
+    opened = true;
+    envWrap.classList.add("open");
+    envHint.textContent = "(tap again to continue)";
+    return;
+  }
 
-  typeWriter(message);
+  // Scene 2: fade in + static text
+  showScene(sceneLetter, letterCard);
+  introText.textContent = introMessage;
+}
 
-  music.volume = 0;
-  music.play();
-
-  let v = 0;
-  const fade = setInterval(() => {
-    v += 0.05;
-    music.volume = v;
-    if (v >= 0.6) clearInterval(fade);
-  }, 100);
+envWrap.addEventListener("click", handleEnvelopeTap);
+envWrap.addEventListener("keydown", (e) => {
+  if(e.key === "Enter" || e.key === " ") handleEnvelopeTap();
 });
 
+// ====== SCENE 2 -> SCENE 3 ======
+continueBtn.addEventListener("click", () => {
+  startMusic();
 
-/* BACK */
-backBtn.addEventListener("click", () => {
-  music.pause();
-  music.currentTime = 0;
+  showScene(sceneQuestion, valCard);
 
-  screenText.classList.add("hidden");
-  screenLetter.classList.remove("hidden");
+  // reset NO button position (in case it moved before)
+  noBtn.style.position = "";
+  noBtn.style.left = "";
+  noBtn.style.top = "";
 
-  typeText.textContent = "";
+  // typewriter only on the question
+  qSmall.textContent = "";
+  qBig.textContent = "";
+  typeWriter(qSmall, "WILL YOU BE MY", 40, () => {
+    typeWriter(qBig, "Valentine?", 55);
+  });
 });
+
+// ====== YES -> Scene 4 + log ======
+yesBtn.addEventListener("click", () => {
+  startMusic();
+  logAnswer("YES"); // ✅ logs to sheet
+
+  showScene(sceneFinal, finalSceneCard);
+  finalText.textContent = finalMessage;
+});
+
+// ====== NO dodge ======
+noBtn.addEventListener("mouseenter", dodgeNo);
+noBtn.addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  dodgeNo();
+}, { passive:false });
+
+function dodgeNo(){
+  const rect = valCard.getBoundingClientRect();
+  const btnW = noBtn.offsetWidth;
+  const btnH = noBtn.offsetHeight;
+
+  const pad = 12;
+  const x = rect.left + pad + Math.random() * (rect.width - btnW - pad*2);
+  const y = rect.top  + pad + Math.random() * (rect.height - btnH - pad*2);
+
+  noBtn.style.position = "fixed";
+  noBtn.style.left = `${x}px`;
+  noBtn.style.top  = `${y}px`;
+}

@@ -4,43 +4,105 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
-  <title>For You ❤️</title>
-  <link rel="stylesheet" href="style.css" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;1,400;1,600&display=swap" rel="stylesheet">
+
+  <title>For Nathalie ❤️</title>
+  <link rel="stylesheet" href="style.css?v=100" />
 </head>
 
 <body>
 
-  <!-- LETTER SCREEN -->
-  <section class="screen" id="screenLetter">
-    <img
-      src="assets/letter.png"
-      id="letterBtn"
-      class="letterImg"
-      alt="Open letter"
-    />
-  </section>
+  <!-- ============== SCENE 1: ENVELOPE ============== -->
+  <section class="screen" id="sceneEnvelope">
+    <div class="envStage">
+      <div class="floralBg" aria-hidden="true"></div>
 
+      <div class="envWrap" id="envWrap" role="button" tabindex="0" aria-label="Open envelope">
+        <div class="envBody" aria-hidden="true"></div>
 
-  <!-- MESSAGE SCREEN -->
-  <section class="screen hidden" id="screenText">
-    <div class="centerText">
+        <!-- CLIP WINDOW -->
+        <div class="envWindow" aria-hidden="true">
+          <div class="envLetter" id="envLetter">
+            <div class="envSmallTop">To my sweetest girl</div>
+            <div class="envName">Nathalie</div>
 
-      <!-- 🌹 bouquet -->
-      <img src="assets/kingbob.png" class="flowerImg" alt="Bouquet of roses" />
+            <div class="envPhotoCut">
+              <img src="assets/nathalie.jpg" alt="Angel photo" />
+            </div>
+          </div>
+        </div>
 
-      <!-- 💌 typewriter text -->
-      <p id="typeText" class="typeText"></p>
+        <div class="envPocket" aria-hidden="true"></div>
+        <div class="envFlap" aria-hidden="true"></div>
 
-      <button id="backBtn" class="backBtn">← back</button>
+      </div>
+
+      <div class="envHint" id="envHint">(tap the red envelope to open)</div>
     </div>
   </section>
 
+  <!-- ============== SCENE 2: MY DEAREST NATHALIE (fade) ============== -->
+  <section class="screen hidden" id="sceneLetter">
+    <div class="letterStage">
+      <!-- Photo memories sit behind the letter, like a loose scrapbook collage. -->
+      <div class="memoryCollage" aria-hidden="true">
+        <img class="memory-photo photo-01" src="assets/memories/memory-01.jpg" alt="" loading="lazy" />
+        <img class="memory-photo photo-02" src="assets/memories/memory-02.jpg" alt="" loading="lazy" />
+        <img class="memory-photo photo-03" src="assets/memories/memory-03.jpg" alt="" loading="lazy" />
+        <img class="memory-photo photo-04" src="assets/memories/memory-04.jpg" alt="" loading="lazy" />
+        <img class="memory-photo photo-05" src="assets/memories/memory-05.jpg" alt="" loading="lazy" />
+        <img class="memory-photo photo-06" src="assets/memories/memory-06.jpg" alt="" loading="lazy" />
+        <img class="memory-photo photo-07" src="assets/memories/memory-07.jpg" alt="" loading="lazy" />
+        <img class="memory-photo photo-08" src="assets/memories/memory-08.jpg" alt="" loading="lazy" />
+        <img class="memory-photo photo-09" src="assets/memories/memory-09.jpg" alt="" loading="lazy" />
+        <img class="memory-photo photo-10" src="assets/memories/memory-10.jpg" alt="" loading="lazy" />
+        <img class="memory-photo photo-11" src="assets/memories/memory-11.jpg" alt="" loading="lazy" />
+        <img class="memory-photo photo-12" src="assets/memories/memory-12.jpg" alt="" loading="lazy" />
+      </div>
 
-  <!-- 🎵 music -->
-  <audio id="bgMusic" preload="auto" loop>
-    <source src="assets/music.mp3" type="audio/mpeg" />
-  </audio>
+      <div class="letterCard fade" id="letterCard">
+        <h1 class="dearestTitle">My Dearest Nathalie,</h1>
+        <p class="letterBody" id="introText"></p>
+      </div>
+    </div>
+  </section>
 
-  <script src="script.js"></script>
+  <!-- ============== SCENE 3: QUESTION (fade + typ ewriter only here) ============== -->
+  <section class="screen hidden" id="sceneQuestion">
+    <div class="valCard fade" id="valCard">
+      <div class="questionWrap">
+        <div class="qSmall" id="qSmall"></div>
+        <div class="qBig" id="qBig"></div>
+      </div>
+
+      <div class="valBtns" id="valBtns">
+        <button id="yesBtn" class="valBtn yes">YES</button>
+        <button id="noBtn" class="valBtn no">NO</button>
+      </div>
+    </div>
+  </section>
+  
+  <!-- ============== SCENE 4: FLOWERS (fade) ============== -->
+  <section class="screen hidden" id="sceneFinal">
+    <div class="finalSceneCard fade" id="finalSceneCard">
+      <h2 class="finalTitle">Flowers for my Valentine</h2>
+      <p class="finalText" id="finalText"></p>
+
+      <img
+        class="finalFlowers"
+        src="assets/final-flowers.png"
+        alt="Flowers"
+        loading="lazy"
+      />
+    </div>
+  </section>
+
+  <!-- Music -->
+  <audio id="bgm" src="assets/music.mp3" preload="auto" loop></audio>
+
+  <script src="script.js?v=100"></script>
 </body>
 </html>
